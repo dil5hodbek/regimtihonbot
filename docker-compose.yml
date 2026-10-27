@@ -1,0 +1,14 @@
+services:
+  bot:
+    build: .
+    container_name: oylik-imtihon-bot
+    restart: unless-stopped        # server qayta yonganda yoki xatoda avtomatik ishga tushadi
+    env_file: .env
+    volumes:
+      - ./data:/app/data           # baza konteynerdan tashqarida: yangilanishda saqlanib qoladi
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

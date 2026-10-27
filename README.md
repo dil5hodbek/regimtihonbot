@@ -173,3 +173,16 @@ data/                            Ma'lumotlar bazasi fayli (bot.db)
 - **Statistika va Excel:** barcha koʻrsatkichlar arizalar ustidan bitta oʻtishda hisoblanadi (O(N)); filiallar jadvali tayyor hisoblagichdan O(filiallar × ustunlar) da quriladi.
 - **Reklama:** navbat + 8 ta parallel ishchi + umumiy tezlik cheklagich (25 xabar/soniya). Tarmoq kechikishi tezlikni pasaytirmaydi, Telegram chegarasi esa oshmaydi; hisobot alohida vazifada har 3 soniyada yangilanadi.
 - **Parol** doimiy vaqtli taqqoslash (`hmac.compare_digest`) bilan tekshiriladi.
+
+## Serverda ishlatish (Docker)
+
+Bot Hetzner serverda `/home/registon/oylik-imtihon` papkasida `oylik-imtihon-bot` konteyneri sifatida ishlaydi (`restart: unless-stopped` — server qayta yonganda avtomatik ishga tushadi, Linux'da uvloop bilan).
+
+```bash
+cd /home/registon/oylik-imtihon
+docker compose -p oylik-imtihon up -d --build   # yangilash / qayta yigʻish
+docker logs -f oylik-imtihon-bot                 # loglar
+docker compose -p oylik-imtihon restart          # qayta ishga tushirish
+```
+
+Baza `data/bot.db` konteynerdan tashqarida turadi va yangilashda saqlanib qoladi. `.env` faqat serverda (`chmod 600`), repoga qoʻshilmaydi.
