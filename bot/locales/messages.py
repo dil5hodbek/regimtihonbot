@@ -289,9 +289,9 @@ def choose_exam_lang(lang: str, subject_name: str) -> str:
 def choose_level(lang: str, levels) -> str:
     """Savollar qiyinlik darajasi: har bir daraja — alohida test."""
     if lang == "uz":
-        rows = [f"{lv.icon} <b>{lv.uz}</b> — {lv.note_uz}, {lv.grades}-sinflar materiallari" for lv in levels]
+        rows = [f"{lv.icon} <b>{lv.uz}</b> — {lv.note_uz}, {lv.grades}-sinflar" for lv in levels]
         return "<b>Savollar qiyinlik darajasini tanlang</b>\n\n" + "\n".join(rows)
-    rows = [f"{lv.icon} <b>{lv.ru}</b> — {lv.note_ru}, материалы {lv.grades} классов" for lv in levels]
+    rows = [f"{lv.icon} <b>{lv.ru}</b> — {lv.note_ru}, {lv.grades} классы" for lv in levels]
     return "<b>Выберите уровень сложности вопросов</b>\n\n" + "\n".join(rows)
 
 
