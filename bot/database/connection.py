@@ -18,6 +18,7 @@ _REGISTRATIONS_COLUMNS = """
         branch      TEXT NOT NULL,
         subject     TEXT NOT NULL,
         exam_lang   TEXT NOT NULL,
+        level       TEXT,
         created_at  TEXT NOT NULL,
         updated_at  TEXT NOT NULL,
         UNIQUE (telegram_id, exam_id)
@@ -90,6 +91,8 @@ def init_schema(conn: sqlite3.Connection) -> None:
             conn.execute("UPDATE exams SET title = ? WHERE id = ?", (f"{m[1]} · {m[2]}-sinov", exam_id))
 
     # Eski bazalarga keyinroq qoʻshilgan ustunlarni qoʻshish
+    if "level" not in {row[1] for row in conn.execute("PRAGMA table_info(registrations)")}:
+        conn.execute("ALTER TABLE registrations ADD COLUMN level TEXT")  # savollar qiyinlik darajasi: A / B / C
     user_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)")}
     for col in ("verified", "blocked"):
         if col not in user_cols:

@@ -15,19 +15,21 @@ def get(telegram_id: int, exam_id: int | None = None) -> sqlite3.Row | None:
 
 
 def save(*, telegram_id: int, username: str | None, full_name: str, phone: str, region: str,
-         district: str | None, branch: str, subject: str, exam_lang: str) -> sqlite3.Row:
+         district: str | None, branch: str, subject: str, exam_lang: str,
+         level: str | None = None) -> sqlite3.Row:
     """Joriy imtihonga arizani saqlaydi va bazadagi yozuvni (ariza raqami bilan) qaytaradi."""
     ts, exam_id = now(), exams.current_id()
     db.execute(
         """INSERT INTO registrations
              (exam_id, telegram_id, username, full_name, phone, region, district, branch, subject, exam_lang,
-              created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              level, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(telegram_id, exam_id) DO UPDATE SET
              username = excluded.username, full_name = excluded.full_name, phone = excluded.phone,
              region = excluded.region, district = excluded.district, branch = excluded.branch,
-             subject = excluded.subject, exam_lang = excluded.exam_lang, updated_at = excluded.updated_at""",
-        (exam_id, telegram_id, username, full_name, phone, region, district, branch, subject, exam_lang, ts, ts),
+             subject = excluded.subject, exam_lang = excluded.exam_lang,
+             level = excluded.level, updated_at = excluded.updated_at""",
+        (exam_id, telegram_id, username, full_name, phone, region, district, branch, subject, exam_lang, level, ts, ts),
     )
     return get(telegram_id, exam_id)
 

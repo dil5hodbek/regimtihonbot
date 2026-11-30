@@ -78,12 +78,14 @@ async def test_back_from_phone_to_name_and_from_name_to_branch(h):
     await u.text("90 123 45 67")
     await u.press("sub:math")
     await u.press("el:uz")
+    await u.press("lvl:B")
     _, text, buttons, _ = h.last()
     assert buttons == ["✅ Tasdiqlash", "⬅️ Orqaga", "✏️ Qayta toʻldirish"]
 
     await u.press("nav:subjects")  # tasdiqlashdan fanga qaytish
     assert "Imtihon fanini tanlang" in h.last()[1]
     await u.press("sub:physics")
+    await u.press("lvl:C")
     await u.press("nav:confirm")
     row = registrations.get(405)
     assert (row["branch"], row["subject"]) == ("Registan Sampi", "physics")

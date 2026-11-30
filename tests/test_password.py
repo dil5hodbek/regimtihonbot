@@ -70,6 +70,7 @@ async def test_delete_removes_everything_and_password_is_asked_again(h):
     await u.text("Иванов Иван")
     await u.contact("998901112233")
     await u.press("sub:physics")
+    await u.press("lvl:A")
     await u.press("nav:confirm")
     assert registrations.get(203) is not None and users.is_verified(203)
 

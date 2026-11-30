@@ -69,7 +69,8 @@ async def test_students_excel(h, sample):
     ws = wb.worksheets[0]
     assert [c.value for c in ws[4]][:6] == ["№", "Ism Familiya", "Telefon raqami", "Filial", "Fan", "Imtihon tili"]
     assert [c.value for c in ws[5]][:6] == [1, "Karimov Ali", "+998 90 111 22 33", "Registan Mega", "Matematika", "Rus"]
-    assert ws[6][9].value == "@madina"
+    assert ws[6][10].value == "@madina"
+    assert ws[4][6].value == "Daraja"
 
 
 async def test_branches_excel(h, sample):

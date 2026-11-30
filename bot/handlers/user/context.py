@@ -5,7 +5,7 @@ Foydalanuvchi tili handlerlarga `lang` parametri sifatida Language middleware or
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import Message, User
 
-from ...catalog import EXAM_LANGS, Branch, branch_by_name, district, region, subject
+from ...catalog import EXAM_LANGS, Branch, branch_by_name, district, level, region, subject
 from ...config import is_admin
 from ...database import exams
 from ...keyboards import user as kb
@@ -51,12 +51,14 @@ def application_view(lang: str, d: dict) -> dict:
         "address": b.address if b else None,
         "subject": subject(d["subject"]).name(lang),
         "exam_lang": EXAM_LANGS[d["exam_lang"]][lang],
+        "level": lv.short(lang) if (lv := level(d.get("level"))) else None,
     }
 
 
 def from_row(r) -> dict:
     return {"name": r["full_name"], "phone": r["phone"], "branch": r["branch"],
-            "subject": r["subject"], "exam_lang": r["exam_lang"]}
+            "subject": r["subject"], "exam_lang": r["exam_lang"],
+            "level": r["level"]}
 
 
 def application_text(lang: str, reg) -> str:

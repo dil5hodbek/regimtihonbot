@@ -117,6 +117,8 @@ def stats(s: dict, exam: str, at: str) -> str:
         f"📊 <b>Statistika</b>\n{exam}\n<i>{at} holatiga</i>",
         f"{_totals(s)}\nBugun: <b>{s['today']}</b> nafar",
     ]
+    if levels := [f"• {x['name']} — <b>{x['total']}</b>" for x in s.get("levels", []) if x["total"]]:
+        parts.append("<b>Darajalar:</b>\n" + "\n".join(levels))
     if subjects:
         parts.append("<b>Fanlar:</b>\n" + "\n".join(subjects))
     if branches:

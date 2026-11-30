@@ -52,9 +52,9 @@ def test_normalize_phone(raw, expected):
 def test_tally_single_pass_counts():
     today = time.strftime("%Y-%m-%d")
     rows = [
-        {"exam_lang": "uz", "subject": "math", "branch": "A", "region": "tsh_city", "district": "chilonzor", "created_at": f"{today} 10:00:00"},
-        {"exam_lang": "ru", "subject": "math", "branch": "A", "region": "tsh_city", "district": "chilonzor", "created_at": "2020-01-01 10:00:00"},
-        {"exam_lang": "uz", "subject": "physics", "branch": "B", "region": "buxoro", "district": None, "created_at": "2020-01-01 10:00:00"},
+        {"level": "A", "exam_lang": "uz", "subject": "math", "branch": "A", "region": "tsh_city", "district": "chilonzor", "created_at": f"{today} 10:00:00"},
+        {"level": "B", "exam_lang": "ru", "subject": "math", "branch": "A", "region": "tsh_city", "district": "chilonzor", "created_at": "2020-01-01 10:00:00"},
+        {"level": None, "exam_lang": "uz", "subject": "physics", "branch": "B", "region": "buxoro", "district": None, "created_at": "2020-01-01 10:00:00"},
     ]
     t = tally(rows)
     assert (t.total, t.by_lang["uz"], t.by_lang["ru"]) == (3, 2, 1)

@@ -29,6 +29,7 @@ async def register_user(h, uid: int, branch_cb: str = "br:46") -> None:
     await u.text("Rakhmonov Avaz")
     await u.contact("998901112233")
     await u.press("sub:physics")
+    await u.press("lvl:A")
     await u.press("nav:confirm")
 
 
@@ -86,6 +87,7 @@ async def test_registration_closed_mid_form_is_rejected_on_confirm(h):
     await u.text("Rakhmonov Avaz")
     await u.contact("998901112233")
     await u.press("sub:physics")
+    await u.press("lvl:A")
     exams.set_open(False)
     await u.press("nav:confirm")
     assert "Roʻyxatdan oʻtish yakunlandi" in h.last_of("EditMessageText").text

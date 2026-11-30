@@ -43,17 +43,24 @@ async def test_full_registration_tashkent_district_two_lang_subject(h):
     await u.press("sub:math")
     assert h.last()[2] == ["🇺🇿 Oʻzbek tili", "🇷🇺 Rus tili", "⬅️ Orqaga"]
     await u.press("el:ru")
+    _, text, buttons, _ = h.last()
+    assert "Savollar qiyinlik darajasini tanlang" in text
+    assert "haqiqiy Milliy sertifikat darajasi, 5–11-sinflar" in text and "5–8-sinflar" in text and "5–6-sinflar" in text
+    assert buttons == ["🔴 A daraja · 5–11-sinf", "🟡 B daraja · 5–8-sinf", "🟢 C daraja · 5–6-sinf", "⬅️ Orqaga"]
+    await u.press("lvl:B")
     assert "Maʼlumotlarni tekshiring" in h.last()[1]
+    assert "Qiyinlik darajasi: <b>B daraja (5–8-sinflar)</b>" in h.last()[1]
 
     await u.press("nav:confirm")
     text = h.last_of("EditMessageText").text
-    assert "Arizangiz qabul qilindi" in text
+    assert "Arizangiz qabul qilindi" in text and "B daraja (5–8-sinflar)" in text
     assert "Asosiy menyu" in h.last()[1] and REGISTER in h.reply_buttons(), "yakunda asosiy menyu qaytadi"
 
     row = registrations.get(101)
     assert f"№ {row['id']:06d}" in text
     assert (row["full_name"], row["phone"], row["branch"], row["district"], row["subject"], row["exam_lang"]) == (
         "Aliyev Vali", "+998901234567", "Registan Mega", "yunusobod", "math", "ru")
+    assert row["level"] == "B"
 
 
 async def test_single_lang_subject_skips_lang_and_update_keeps_number(h):
@@ -69,12 +76,15 @@ async def test_single_lang_subject_skips_lang_and_update_keeps_number(h):
     await u.text("Aliyev Vali")
     await u.contact("998911112233")
     await u.press("sub:physics")
+    assert "Savollar qiyinlik darajasini tanlang" in h.last()[1], "til soʻralmaydi, darajaga oʻtiladi"
+    await u.press("lvl:C")
     assert "Maʼlumotlarni tekshiring" in h.last()[1]
     await u.press("nav:confirm")
 
     row = registrations.get(101)
     assert row["id"] == first_id
     assert (row["exam_lang"], row["branch"], row["phone"]) == ("uz", "Registan Samarqand", "+998911112233")
+    assert row["level"] == "C"
 
 
 async def test_foreign_contact_rejected_and_cancel_returns_to_menu(h):

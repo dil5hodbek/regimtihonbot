@@ -6,7 +6,7 @@ p — callback prefiksi: "" roʻyxatdan oʻtish uchun, "f" filiallar maʼlumotno
 """
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
 
-from ..catalog import DISTRICTS, EXAM_LANGS, REGIONS, SUBJECTS, branches_of
+from ..catalog import DISTRICTS, EXAM_LANGS, LEVELS, REGIONS, SUBJECTS, branches_of
 from ..config import CHANNEL_URL
 from ..locales.messages import BTN, MENU, PLACEHOLDER
 
@@ -101,6 +101,10 @@ def exam_langs(l: str, langs: tuple[str, ...]) -> InlineKeyboardMarkup:
     flag = {"uz": "🇺🇿", "ru": "🇷🇺"}
     items = [(f"{flag[code]} {EXAM_LANGS[code][l]}", f"el:{code}") for code in langs]
     return _grid(items, 2, _back(l, "nav:subjects"))
+
+
+def levels(l: str) -> InlineKeyboardMarkup:
+    return _grid([(lv.button(l), f"lvl:{lv.key}") for lv in LEVELS], 1, _back(l, "nav:subjects"))
 
 
 def confirm(l: str) -> InlineKeyboardMarkup:

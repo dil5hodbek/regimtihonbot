@@ -1,4 +1,4 @@
-"""Roʻyxatdan oʻtish: kanalga obuna → parol → hudud → (tuman) → filial → F.I.Sh. → telefon → fan → til → tasdiqlash."""
+"""Roʻyxatdan oʻtish: kanalga obuna → parol → hudud → (tuman) → filial → F.I.Sh. → telefon → fan → til → daraja → tasdiqlash."""
 import asyncio
 import contextlib
 import hmac
@@ -8,7 +8,7 @@ from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message, User
 
-from ...catalog import branch, district, region, subject
+from ...catalog import LEVELS, branch, district, level, region, subject
 from ...config import REG_PASSWORD, REQUIRED_CHANNEL, is_admin
 from ...database import exams, registrations, users
 from ...keyboards import user as kb
@@ -21,7 +21,7 @@ from .context import Registration, application_view, both, branch_view, place_na
 
 router = Router(name="registration")
 
-FORM_FIELDS = ("region", "branch", "name", "phone", "subject", "exam_lang")
+FORM_FIELDS = ("region", "branch", "name", "phone", "subject", "exam_lang", "level")
 
 
 def _callback_arg(call: CallbackQuery) -> str:
@@ -266,11 +266,11 @@ async def back_to_subjects(call: CallbackQuery, lang: str) -> None:
 async def choose_subject(call: CallbackQuery, state: FSMContext, lang: str) -> None:
     if not (s := subject(_callback_arg(call))):
         return
-    await state.update_data(subject=s.key)
+    await state.update_data(subject=s.key, level=None)
     # Bitta tilli fanlarda (Ona tili, Rus tili, Fizika) til soʻralmaydi
     if len(s.langs) == 1:
         await state.update_data(exam_lang=s.langs[0])
-        await show_confirm(call, state, lang)
+        await safe_edit(call, M.choose_level(lang, LEVELS), kb.levels(lang))
         return
     await safe_edit(call, M.choose_exam_lang(lang, s.name(lang)), kb.exam_langs(lang, s.langs))
 
@@ -283,6 +283,15 @@ async def choose_exam_lang(call: CallbackQuery, state: FSMContext, lang: str) ->
         await call.message.answer(M.EXPIRED[lang])
         return
     await state.update_data(exam_lang=code)
+    await safe_edit(call, M.choose_level(lang, LEVELS), kb.levels(lang))
+
+
+@router.callback_query(F.data.startswith("lvl:"))
+async def choose_level(call: CallbackQuery, state: FSMContext, lang: str) -> None:
+    """Savollar qiyinlik darajasi (A / B / C) — har biri uchun alohida test."""
+    if not (lv := level(_callback_arg(call))):
+        return
+    await state.update_data(level=lv.key)
     await show_confirm(call, state, lang)
 
 
@@ -309,6 +318,7 @@ async def confirm(call: CallbackQuery, state: FSMContext, lang: str) -> None:
         branch=data["branch"],
         subject=data["subject"],
         exam_lang=data["exam_lang"],
+        level=data["level"],
     )
     await state.clear()
     text = M.success(lang, app_no(row["id"]), human_date(row["updated_at"]), application_view(lang, data))

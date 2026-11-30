@@ -48,6 +48,7 @@ async def test_success_message_mentions_channel(h):
     await u.text("Rakhmonov Avaz")
     await u.contact("998901112233")
     await u.press("sub:physics")
+    await u.press("lvl:A")
     await u.press("nav:confirm")
     success = h.last_of("EditMessageText")
     assert "Arizangiz qabul qilindi" in success.text

@@ -7,9 +7,9 @@ from ..utils.format import escape
 
 LABELS = {
     "uz": {"app": "Ariza raqami", "date": "Sana", "status": "Holati", "name": "F.I.Sh.", "phone": "Telefon",
-           "subject": "Fan", "lang": "Imtihon tili", "place": "Imtihon topshirish joyi"},
+           "subject": "Fan", "lang": "Imtihon tili", "level": "Qiyinlik darajasi", "place": "Imtihon topshirish joyi"},
     "ru": {"app": "Номер заявки", "date": "Дата", "status": "Статус", "name": "Ф.И.О.", "phone": "Телефон",
-           "subject": "Предмет", "lang": "Язык экзамена", "place": "Место сдачи экзамена"},
+           "subject": "Предмет", "lang": "Язык экзамена", "level": "Уровень сложности", "place": "Место сдачи экзамена"},
 }
 
 STATUS_ACCEPTED = {"uz": "Qabul qilingan", "ru": "Принята"}
@@ -18,7 +18,7 @@ STATUS_ACCEPTED = {"uz": "Qabul qilingan", "ru": "Принята"}
 def card(lang: str, d: dict, num: str | None = None, date: str | None = None) -> str:
     """Ariza maʼlumotlari bloki: ariza raqami va sanasi, shaxsiy maʼlumotlar, imtihon va topshirish joyi.
 
-    d: name, phone, subject, exam_lang, branch, address (tayyor matnlar).
+    d: name, phone, subject, exam_lang, level, branch, address (tayyor matnlar).
     """
     L = LABELS[lang]
     blocks = []
@@ -28,7 +28,10 @@ def card(lang: str, d: dict, num: str | None = None, date: str | None = None) ->
             date and f"{L['date']}: <b>{date}</b>",
         ) if x))
     blocks.append(f"{L['name']}: <b>{d['name']}</b>\n{L['phone']}: <b>{d['phone']}</b>")
-    blocks.append(f"{L['subject']}: <b>{d['subject']}</b>\n{L['lang']}: <b>{d['exam_lang']}</b>")
+    exam = f"{L['subject']}: <b>{d['subject']}</b>\n{L['lang']}: <b>{d['exam_lang']}</b>"
+    if d.get("level"):
+        exam += f"\n{L['level']}: <b>{d['level']}</b>"
+    blocks.append(exam)
     place = f"<b>{L['place']}:</b>\n🏢 {d['branch']}"
     if d.get("address"):
         place += f"\n📍 {d['address']}"
@@ -281,6 +284,15 @@ def choose_exam_lang(lang: str, subject_name: str) -> str:
     if lang == "uz":
         return f"<b>Imtihon tilini tanlang</b>\nFan: <b>{subject_name}</b>"
     return f"<b>Выберите язык экзамена</b>\nПредмет: <b>{subject_name}</b>"
+
+
+def choose_level(lang: str, levels) -> str:
+    """Savollar qiyinlik darajasi: har bir daraja — alohida test."""
+    if lang == "uz":
+        rows = [f"{lv.icon} <b>{lv.uz}</b> — {lv.note_uz}, {lv.grades}-sinflar materiallari" for lv in levels]
+        return "<b>Savollar qiyinlik darajasini tanlang</b>\n\n" + "\n".join(rows)
+    rows = [f"{lv.icon} <b>{lv.ru}</b> — {lv.note_ru}, материалы {lv.grades} классов" for lv in levels]
+    return "<b>Выберите уровень сложности вопросов</b>\n\n" + "\n".join(rows)
 
 
 # ─── Tasdiqlash va natija ──────────────────────────────────────
