@@ -2,6 +2,8 @@
 import contextlib
 
 from aiogram import Bot, F, Router
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
 
 from ...catalog import BRANCHES, SUBJECTS
@@ -19,6 +21,19 @@ from .reports import send_branches_file, send_students_file
 
 E = A.Exam
 router = Router(name="admin-exams")
+
+
+class ExamState(StatesGroup):
+    new_title = State()     # yangi imtihon nomi (oxirgi tasdiqdan keyin)
+    rename = State()        # joriy imtihonning yangi nomi
+
+
+def _clean_title(text: str | None) -> str | None:
+    """Admin kiritgan nom: 1–60 belgi, HTML belgilarisiz (xabarlar HTML rejimida yuboriladi)."""
+    title = " ".join((text or "").split())
+    if not 1 <= len(title) <= 60 or any(c in title for c in "<>&"):
+        return None
+    return title
 
 
 # ─── Roʻyxatni ochish / yopish ─────────────────────────────────
@@ -73,18 +88,51 @@ def _notice(bot: Bot, title: str) -> service.SendOne:
 
 
 @router.callback_query(F.data == "adm:new:yes")
-async def new_exam_confirmed(call: CallbackQuery) -> None:
-    new = exams.start_new()
+async def new_exam_confirmed(call: CallbackQuery, state: FSMContext) -> None:
+    """Oxirgi tasdiqdan keyin imtihon nomi soʻraladi; imtihon nom kiritilgach boshlanadi."""
     with contextlib.suppress(Exception):
         await call.message.delete()
-    await show_panel(call.message, E.new_done(exams.label(new)))
+    await state.set_state(ExamState.new_title)
+    await call.message.answer(E.ASK_TITLE, reply_markup=admin_kb.CANCEL)
+
+
+@router.message(F.text == A.BUTTONS["rename"])
+async def rename_request(message: Message, state: FSMContext) -> None:
+    await state.set_state(ExamState.rename)
+    await message.answer(E.ask_rename(exams.label(exams.current())), reply_markup=admin_kb.CANCEL)
+
+
+# Nom kutilayotganda panelning boshqa tugmalari oʻz ishini qiladi (nom sifatida qabul qilinmaydi)
+_TITLE_INPUT = F.text & ~F.text.in_(set(A.BUTTONS.values()) - {A.BUTTONS["cancel"]})
+
+
+@router.message(ExamState.new_title, _TITLE_INPUT)
+@router.message(ExamState.rename, _TITLE_INPUT)
+async def receive_title(message: Message, state: FSMContext) -> None:
+    if message.text == A.BUTTONS["cancel"]:
+        await state.set_state(None)
+        await show_panel(message, E.CANCELLED)
+        return
+    title = _clean_title(message.text)
+    if not title:
+        await message.answer(E.BAD_TITLE, reply_markup=admin_kb.CANCEL)
+        return
+
+    creating = await state.get_state() == ExamState.new_title.state
+    await state.set_state(None)
+    if not creating:
+        await show_panel(message, E.renamed(exams.label(exams.rename_current(title))))
+        return
+
+    new = exams.start_new(title)
+    await show_panel(message, E.new_done(exams.label(new)))
 
     # Barcha foydalanuvchilarga yangi imtihon ochilgani haqida xabar
     if service.is_running():
-        await call.message.answer(E.NOTIFY_SKIPPED)
+        await message.answer(E.NOTIFY_SKIPPED)
         return
-    status = await call.message.answer(E.NOTIFY_STARTED)
-    start_mass_send(status, _notice(call.bot, new["title"]), what="Xabar")
+    status = await message.answer(E.NOTIFY_STARTED)
+    start_mass_send(status, _notice(message.bot, new["title"]), what="Xabar")
 
 
 # ─── Arxiv ─────────────────────────────────────────────────────

@@ -16,6 +16,7 @@ BUTTONS = {
     "open_reg": "🟢 Roʻyxatni ochish",
     "new_exam": "🔄 Yangi imtihon",
     "archive": "🗂 Arxiv",
+    "rename": "✏️ Imtihon nomi",
     "confirm_close": "🔴 Ha, yopish",
     "confirm_open": "🟢 Ha, ochish",
     "continue": "Davom etish",
@@ -45,6 +46,19 @@ class Exam:
     ARCHIVE_EMPTY = "🗂 <b>Arxiv boʻsh</b>\n<i>Yangi imtihon boshlanganda joriy imtihon shu yerga oʻtadi.</i>"
     ARCHIVE_TITLE = "🗂 <b>Arxiv</b>\nExcel hisobotlarni olish uchun imtihonni tanlang."
     NOTIFY_STARTED = "<b>Yangi imtihon haqida xabar yuborilmoqda…</b>"
+    ASK_TITLE = ("✏️ <b>Imtihon nomini kiriting</b>\n\n"
+                 "<i>Masalan: 6-dekabr. Bu nom oʻquvchilarga va hisobotlarda koʻrinadi.</i>")
+    BAD_TITLE = "⚠️ <b>Nom notoʻgʻri</b>\n<i>1–60 belgi boʻlsin, &lt; &gt; &amp; belgilarisiz. Qaytadan kiriting.</i>"
+
+    @staticmethod
+    def ask_rename(exam_label: str) -> str:
+        return (f"✏️ <b>Imtihon nomini oʻzgartirish</b>\n\nJoriy imtihon: <b>{exam_label}</b>\n\n"
+                "<i>Yangi nomni kiriting (masalan: 6-dekabr).</i>")
+
+    @staticmethod
+    def renamed(exam_label: str) -> str:
+        return f"✅ <b>Imtihon nomi oʻzgartirildi</b>\n\nJoriy imtihon: <b>{exam_label}</b>"
+
     NOTIFY_SKIPPED ="ℹ️ <i>Hozir reklama yuborilmoqda — yangi imtihon haqidagi xabar yuborilmadi.</i>"
 
     @staticmethod

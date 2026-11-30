@@ -16,7 +16,8 @@ def panel(is_open: bool) -> ReplyKeyboardMarkup:
         [BUTTONS["students"], BUTTONS["branches"]],
         [BUTTONS["stats"], BUTTONS["broadcast"]],
         [toggle, BUTTONS["new_exam"]],
-        [BUTTONS["archive"], BUTTONS["exit"]],
+        [BUTTONS["archive"], BUTTONS["rename"]],
+        [BUTTONS["exit"]],
     ]
     return ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=t) for t in row] for row in rows],
                                resize_keyboard=True, is_persistent=True)

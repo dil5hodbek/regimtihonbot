@@ -106,12 +106,19 @@ async def test_new_exam_archives_notifies_and_asks_password_again(h, monkeypatch
     assert "Yangi imtihon boshlaysizmi?" in h.last()[1]
     await a.press("adm:new:2")
     assert "Oxirgi tasdiq" in h.last()[1]
-    h.calls.clear()
     await a.press("adm:new:yes")
+    assert "Imtihon nomini kiriting" in h.last()[1]
+    assert exams.current()["id"] == old_exam["id"], "nom kiritilmaguncha imtihon boshlanmaydi"
+    await a.text("<b>")
+    assert "Nom notoʻgʻri" in h.last()[1]
+    h.calls.clear()
+    await a.text("  6-dekabr ")
 
     new_exam = exams.current()
     assert new_exam["id"] == old_exam["id"] + 1 and new_exam["is_open"] == 1
+    assert new_exam["title"] == "6-dekabr"
     assert any("Yangi imtihon boshlandi" in (getattr(m, "text", "") or "") for m in h.calls)
+    assert any("6-dekabr" in (getattr(m, "text", "") or "") for m in h.calls)
 
     # Hammaga «Roʻyxatdan oʻtish ochildi» xabari va tugma
     await wait_until(lambda: any("Xabar yuborildi" in (getattr(m, "text", "") or "") for m in h.calls))
@@ -130,6 +137,36 @@ async def test_new_exam_archives_notifies_and_asks_password_again(h, monkeypatch
     await u.press("lang:uz")
     await u.text(REGISTER)
     assert "Parolni kiriting" in h.last()[1]
+
+
+async def test_new_exam_cancel_at_title_keeps_current_exam(h):
+    before = exams.current()["id"]
+    a = h.user(ADMIN)
+    await a.text("🔄 Yangi imtihon")
+    await a.press("adm:new:2")
+    await a.press("adm:new:yes")
+    await a.text("✖️ Bekor qilish")
+    assert "Amal bekor qilindi" in h.last()[1]
+    assert exams.current()["id"] == before
+
+
+async def test_rename_current_exam(h):
+    a = h.user(ADMIN)
+    await a.text("⚙️ Boshqaruv paneli")
+    assert "✏️ Imtihon nomi" in h.reply_buttons()
+    exam_id = exams.current()["id"]
+    await a.text("✏️ Imtihon nomi")
+    assert "Yangi nomni kiriting" in h.last()[1]
+    await a.text("6-dekabr")
+    assert "Imtihon nomi oʻzgartirildi" in h.last()[1] and "6-dekabr" in h.last()[1]
+    assert exams.current()["id"] == exam_id
+    assert exams.current()["title"].startswith("6-dekabr")
+
+    # Oʻsha nomni qayta qoʻyish «2-sinov» qoʻshmaydi
+    title = exams.current()["title"]
+    await a.text("✏️ Imtihon nomi")
+    await a.text(title)
+    assert exams.current()["title"] == title
 
 
 async def test_archive_lists_exams_and_sends_reports(h):

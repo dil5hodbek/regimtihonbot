@@ -56,13 +56,26 @@ def _unique_title(title: str) -> str:
     return f"{title} · {n}-sinov"
 
 
-def start_new() -> sqlite3.Row:
-    """Joriy imtihonni arxivlab, roʻyxati ochiq yangi imtihon boshlaydi (bitta tranzaksiyada)."""
+def start_new(title: str | None = None) -> sqlite3.Row:
+    """Joriy imtihonni arxivlab, roʻyxati ochiq yangi imtihon boshlaydi (bitta tranzaksiyada).
+
+    title — admin kiritgan nom; berilmasa joriy oy nomi ("Noyabr 2026")."""
     with db:
         db.execute("BEGIN")
         db.execute("UPDATE exams SET is_open = 0, archived_at = ? WHERE archived_at IS NULL", (now(),))
         exam_id = db.execute("INSERT INTO exams (title, is_open, created_at) VALUES (?, 1, ?)",
-                             (_unique_title(month_title()), now())).lastrowid
+                             (_unique_title(title or month_title()), now())).lastrowid
+    _invalidate()
+    return get(exam_id)
+
+
+def rename_current(title: str) -> sqlite3.Row:
+    """Joriy imtihon nomini oʻzgartirish (boshqa imtihonda shu nom boʻlsa "· 2-sinov" qoʻshiladi)."""
+    exam_id = current_id()
+    with db:
+        db.execute("BEGIN")
+        db.execute("UPDATE exams SET title = '' WHERE id = ?", (exam_id,))  # oʻz eski nomi band hisoblanmasin
+        db.execute("UPDATE exams SET title = ? WHERE id = ?", (_unique_title(title), exam_id))
     _invalidate()
     return get(exam_id)
 
