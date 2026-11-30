@@ -159,4 +159,4 @@ def test_level_ranges_follow_subject_start_grade():
     assert ranges("math") == ["5–11", "5–8", "5–6"]
     assert ranges("physics") == ["6–11", "6–9", "6–8"]
     assert ranges("chemistry") == ["7–11", "7–9", "7–8"]
-    assert ranges("law") == ["8–11", "8", "8"]
+    assert ranges("law") == ["8–11", "8–9", "8"]

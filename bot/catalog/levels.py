@@ -2,7 +2,7 @@
 
 Daraja qaysi sinflar materialini oʻz ichiga olishi fanga bogʻliq: oraliq fan oʻqitila boshlangan sinfdan
 (Subject.start) daraja chegarasigacha (upto). Fanda alohida chegara berilgan boʻlsa (Subject.upto) — oʻshasi.
-Masalan, Huquq (8-sinfdan): A — 8–11, B — 8, C — 8; Kimyo: A — 7–11, B — 7–9, C — 7–8.
+Masalan, Huquq (8-sinfdan): A — 8–11, B — 8–9, C — 8; Kimyo: A — 7–11, B — 7–9, C — 7–8.
 """
 from dataclasses import dataclass
 

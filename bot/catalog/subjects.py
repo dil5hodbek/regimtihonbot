@@ -19,7 +19,7 @@ SUBJECTS: tuple[Subject, ...] = (
     Subject("math", "Matematika", "Математика", ("uz", "ru")),
     Subject("native", "Ona tili", "Родной язык", ("uz",)),
     Subject("russian", "Rus tili", "Русский язык", ("ru",)),
-    Subject("law", "Huquq", "Право", ("uz", "ru"), start=8),
+    Subject("law", "Huquq", "Право", ("uz", "ru"), start=8, upto=(("B", 9),)),
     Subject("physics", "Fizika", "Физика", ("uz",), start=6, upto=(("B", 9), ("C", 8))),
     Subject("biology", "Biologiya", "Биология", ("uz", "ru")),
     Subject("chemistry", "Kimyo", "Химия", ("uz", "ru"), start=7, upto=(("B", 9), ("C", 8))),
