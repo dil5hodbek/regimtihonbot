@@ -258,7 +258,7 @@ async def show_confirm(call: CallbackQuery, state: FSMContext, lang: str) -> Non
 
 
 async def ask_level(call: CallbackQuery, lang: str, s) -> None:
-    await safe_edit(call, M.choose_level(lang, LEVELS, s.name(lang), s.start), kb.levels(lang, s.start))
+    await safe_edit(call, M.choose_level(lang, LEVELS, s), kb.levels(lang, s))
 
 
 @router.callback_query(F.data == "nav:subjects")

@@ -103,9 +103,9 @@ def exam_langs(l: str, langs: tuple[str, ...]) -> InlineKeyboardMarkup:
     return _grid(items, 2, _back(l, "nav:subjects"))
 
 
-def levels(l: str, start: int) -> InlineKeyboardMarkup:
-    """Daraja tugmalari; sinflar oraligʻi tanlangan fanga qarab (start — fan boshlanadigan sinf)."""
-    return _grid([(lv.button(l, start), f"lvl:{lv.key}") for lv in LEVELS], 1, _back(l, "nav:subjects"))
+def levels(l: str, s) -> InlineKeyboardMarkup:
+    """Daraja tugmalari; sinflar oraligʻi tanlangan fanga qarab (s — tanlangan fan)."""
+    return _grid([(lv.button(l, s), f"lvl:{lv.key}") for lv in LEVELS], 1, _back(l, "nav:subjects"))
 
 
 def confirm(l: str) -> InlineKeyboardMarkup:

@@ -32,7 +32,7 @@ def _values(r, n: int) -> list:
         r["branch"],
         s.uz if s else r["subject"],
         LANG_NAME.get(r["exam_lang"], r["exam_lang"]),
-        f"{lv.key} ({lv.grades(s.start)})" if lv and s else (r["level"] or ""),
+        f"{lv.key} ({lv.grades(s)})" if lv and s else (r["level"] or ""),
         g.uz if g else r["region"],
         d.uz if d else "",
         r["updated_at"],
