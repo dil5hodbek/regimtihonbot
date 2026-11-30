@@ -1,21 +1,15 @@
 """Imtihonni boshqarish: roʻyxatni ochish/yopish, yangi imtihon (ikki bosqichli tasdiq), arxiv."""
 import contextlib
 
-from aiogram import Bot, F, Router
+from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
 
-from ...catalog import BRANCHES, SUBJECTS
-from ...config import REQUIRED_CHANNEL
-from ...database import exams, registrations, users
+from ...database import exams, registrations
 from ...keyboards import admin as admin_kb
-from ...keyboards import user as user_kb
 from ...locales import admin as A
-from ...locales import messages as M
-from ...services import broadcast as service
 from ...utils.telegram import safe_edit
-from .broadcast import start_mass_send
 from .panel import show_panel
 from .reports import send_branches_file, send_students_file
 
@@ -76,16 +70,6 @@ async def new_exam_step2(call: CallbackQuery) -> None:
     await safe_edit(call, E.new_step2(exams.label(exam), registrations.count(exam["id"])), admin_kb.NEW_STEP2)
 
 
-def _notice(bot: Bot, title: str) -> service.SendOne:
-    """Har bir foydalanuvchiga oʻz tilida «Roʻyxatdan oʻtish ochildi» xabari va roʻyxatdan oʻtish tugmasi."""
-    texts = {lang: M.new_exam_opened(lang, title, [s.name(lang) for s in SUBJECTS], len(BRANCHES), REQUIRED_CHANNEL)
-             for lang in ("uz", "ru")}  # matn har bir foydalanuvchi uchun qayta yigʻilmaydi
-
-    async def send_one(user_id: int) -> None:
-        lang = users.get_lang(user_id)
-        await bot.send_message(user_id, texts[lang], reply_markup=user_kb.register_now(lang))
-    return send_one
-
 
 @router.callback_query(F.data == "adm:new:yes")
 async def new_exam_confirmed(call: CallbackQuery, state: FSMContext) -> None:
@@ -124,15 +108,9 @@ async def receive_title(message: Message, state: FSMContext) -> None:
         await show_panel(message, E.renamed(exams.label(exams.rename_current(title))))
         return
 
+    # Foydalanuvchilarga avtomatik xabar yuborilmaydi — kerak boʻlsa admin «📢 Reklama yuborish» orqali yuboradi
     new = exams.start_new(title)
     await show_panel(message, E.new_done(exams.label(new)))
-
-    # Barcha foydalanuvchilarga yangi imtihon ochilgani haqida xabar
-    if service.is_running():
-        await message.answer(E.NOTIFY_SKIPPED)
-        return
-    status = await message.answer(E.NOTIFY_STARTED)
-    start_mass_send(status, _notice(message.bot, new["title"]), what="Xabar")
 
 
 # ─── Arxiv ─────────────────────────────────────────────────────

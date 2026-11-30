@@ -343,33 +343,6 @@ def reg_closed(lang: str, channel: str) -> str:
     return f"⚠️ <b>Регистрация завершена</b>\n{where}".rstrip()
 
 
-def new_exam_opened(lang: str, title: str, subjects: list[str], branches: int, channel: str = "") -> str:
-    """Yangi imtihon eʼloni (barcha foydalanuvchilarga): nima, qaysi fanlar, qaysi tilda, qayerda, qanday yozilish."""
-    if lang == "uz":
-        results = f"\n<i>Natijalar {channel} kanalida eʼlon qilinadi.</i>\n" if channel else ""
-        return (
-            "📢 <b>Yangi sinov imtihoniga roʻyxatdan oʻtish boshlandi</b>\n\n"
-            f"<b>Milliy sertifikat sinov imtihoni</b>\n<i>{title}</i>\n\n"
-            "Bilimingizni haqiqiy imtihon formatida sinab koʻring va tayyorgarlik darajangizni oldindan aniqlang.\n\n"
-            f"<b>Fanlar:</b> {', '.join(subjects)}\n"
-            "<b>Imtihon tili:</b> oʻzbek yoki rus\n"
-            f"<b>Imtihon joyi:</b> Registan oʻquv markazining {branches} ta filiali\n"
-            f"{results}\n"
-            "Roʻyxatdan oʻtish uchun quyidagi <b>«📝 Roʻyxatdan oʻtish»</b> tugmasini bosing 👇"
-        )
-    results = f"\n<i>Результаты будут опубликованы в канале {channel}.</i>\n" if channel else ""
-    return (
-        "📢 <b>Открыта регистрация на новый пробный экзамен</b>\n\n"
-        f"<b>Пробный экзамен Национального сертификата</b>\n<i>{title}</i>\n\n"
-        "Проверьте свои знания в формате настоящего экзамена и заранее оцените уровень подготовки.\n\n"
-        f"<b>Предметы:</b> {', '.join(subjects)}\n"
-        "<b>Язык экзамена:</b> узбекский или русский\n"
-        f"<b>Место:</b> {branches} филиалов учебного центра Registan\n"
-        f"{results}\n"
-        "Чтобы записаться, нажмите кнопку <b>«📝 Регистрация»</b> ниже 👇"
-    )
-
-
 def exam_cancel_confirm(lang: str, subject_name: str, branch_name: str) -> str:
     if lang == "uz":
         return ("⚠️ <b>Imtihonni bekor qilasizmi?</b>\n\n"

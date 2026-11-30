@@ -45,7 +45,6 @@ class Exam:
     CANCELLED = "<b>Amal bekor qilindi</b>"
     ARCHIVE_EMPTY = "🗂 <b>Arxiv boʻsh</b>\n<i>Yangi imtihon boshlanganda joriy imtihon shu yerga oʻtadi.</i>"
     ARCHIVE_TITLE = "🗂 <b>Arxiv</b>\nExcel hisobotlarni olish uchun imtihonni tanlang."
-    NOTIFY_STARTED = "<b>Yangi imtihon haqida xabar yuborilmoqda…</b>"
     ASK_TITLE = ("✏️ <b>Imtihon nomini kiriting</b>\n\n"
                  "<i>Masalan: 6-dekabr. Bu nom oʻquvchilarga va hisobotlarda koʻrinadi.</i>")
     BAD_TITLE = "⚠️ <b>Nom notoʻgʻri</b>\n<i>1–60 belgi boʻlsin, &lt; &gt; &amp; belgilarisiz. Qaytadan kiriting.</i>"
@@ -59,7 +58,6 @@ class Exam:
     def renamed(exam_label: str) -> str:
         return f"✅ <b>Imtihon nomi oʻzgartirildi</b>\n\nJoriy imtihon: <b>{exam_label}</b>"
 
-    NOTIFY_SKIPPED ="ℹ️ <i>Hozir reklama yuborilmoqda — yangi imtihon haqidagi xabar yuborilmadi.</i>"
 
     @staticmethod
     def new_step1(exam_label: str, total: int) -> str:

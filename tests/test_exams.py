@@ -6,7 +6,6 @@ import pytest
 
 from bot.database import connection, exams, registrations, users
 from bot.handlers.user import registration
-from bot.services import broadcast as service
 
 ADMIN = 42
 REGISTER = "📝 Roʻyxatdan oʻtish"
@@ -31,13 +30,6 @@ async def register_user(h, uid: int, branch_cb: str = "br:46") -> None:
     await u.press("sub:physics")
     await u.press("lvl:A")
     await u.press("nav:confirm")
-
-
-async def wait_until(cond, timeout=3.0):
-    for _ in range(int(timeout / 0.02)):
-        if cond():
-            return
-        await asyncio.sleep(0.02)
 
 
 async def test_close_and_open_registration(h):
@@ -95,7 +87,6 @@ async def test_registration_closed_mid_form_is_rejected_on_confirm(h):
 
 
 async def test_new_exam_archives_notifies_and_asks_password_again(h, monkeypatch):
-    monkeypatch.setattr(service, "RATE", 10_000)
     monkeypatch.setattr(registration, "REG_PASSWORD", "112233")
     users.touch(604, None)
     users.set_verified(604)
@@ -122,11 +113,9 @@ async def test_new_exam_archives_notifies_and_asks_password_again(h, monkeypatch
     assert any("Yangi imtihon boshlandi" in (getattr(m, "text", "") or "") for m in h.calls)
     assert any("6-dekabr" in (getattr(m, "text", "") or "") for m in h.calls)
 
-    # Hammaga «Roʻyxatdan oʻtish ochildi» xabari va tugma
-    await wait_until(lambda: any("Xabar yuborildi" in (getattr(m, "text", "") or "") for m in h.calls))
-    notices = [m for m in h.calls if "Yangi sinov imtihoniga roʻyxatdan oʻtish boshlandi" in (getattr(m, "text", "") or "")]
-    assert {m.chat_id for m in notices} >= {604, 605}
-    assert notices[0].reply_markup.inline_keyboard[0][0].callback_data == "go:register"
+    # Foydalanuvchilarga avtomatik xabar yuborilmaydi (kerak boʻlsa admin reklama orqali yuboradi)
+    await asyncio.sleep(0.1)
+    assert not [m for m in h.calls if getattr(m, "chat_id", None) in (604, 605)]
 
     # Eski ariza arxivda, yangi imtihonda yoʻq
     assert registrations.get(605) is None
