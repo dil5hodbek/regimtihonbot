@@ -286,13 +286,13 @@ def choose_exam_lang(lang: str, subject_name: str) -> str:
     return f"<b>Выберите язык экзамена</b>\nПредмет: <b>{subject_name}</b>"
 
 
-def choose_level(lang: str, levels) -> str:
-    """Savollar qiyinlik darajasi: har bir daraja — alohida test."""
+def choose_level(lang: str, levels, subject_name: str, start: int) -> str:
+    """Savollar qiyinlik darajasi: har bir daraja — alohida test; sinflar fanga qarab."""
     if lang == "uz":
-        rows = [f"{lv.icon} <b>{lv.uz}</b> — {lv.note_uz}, {lv.grades}-sinflar" for lv in levels]
-        return "<b>Savollar qiyinlik darajasini tanlang</b>\n\n" + "\n".join(rows)
-    rows = [f"{lv.icon} <b>{lv.ru}</b> — {lv.note_ru}, {lv.grades} классы" for lv in levels]
-    return "<b>Выберите уровень сложности вопросов</b>\n\n" + "\n".join(rows)
+        rows = [f"{lv.icon} <b>{lv.uz}</b> — {lv.note_uz}, {lv.grades_text(lang, start)}" for lv in levels]
+        return f"<b>Savollar qiyinlik darajasini tanlang</b>\nFan: <b>{subject_name}</b>\n\n" + "\n".join(rows)
+    rows = [f"{lv.icon} <b>{lv.ru}</b> — {lv.note_ru}, {lv.grades_text(lang, start)}" for lv in levels]
+    return f"<b>Выберите уровень сложности вопросов</b>\nПредмет: <b>{subject_name}</b>\n\n" + "\n".join(rows)
 
 
 # ─── Tasdiqlash va natija ──────────────────────────────────────

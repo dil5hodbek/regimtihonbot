@@ -77,6 +77,7 @@ async def test_single_lang_subject_skips_lang_and_update_keeps_number(h):
     await u.contact("998911112233")
     await u.press("sub:physics")
     assert "Savollar qiyinlik darajasini tanlang" in h.last()[1], "til soʻralmaydi, darajaga oʻtiladi"
+    assert h.last()[2][:3] == ["🔴 A daraja · 6–11-sinf", "🟡 B daraja · 6–8-sinf", "🟢 C daraja · 6-sinf"], "Fizika 6-sinfdan"
     await u.press("lvl:C")
     assert "Maʼlumotlarni tekshiring" in h.last()[1]
     await u.press("nav:confirm")
@@ -85,6 +86,7 @@ async def test_single_lang_subject_skips_lang_and_update_keeps_number(h):
     assert row["id"] == first_id
     assert (row["exam_lang"], row["branch"], row["phone"]) == ("uz", "Registan Samarqand", "+998911112233")
     assert row["level"] == "C"
+    assert "C daraja (6-sinf)" in h.last_of("EditMessageText").text
 
 
 async def test_foreign_contact_rejected_and_cancel_returns_to_menu(h):
@@ -148,3 +150,13 @@ async def test_help_and_unknown_text(h):
     assert "Xizmatdan foydalanish tartibi" in h.last()[1]
     await u.text("salom")
     assert "menyudagi tugmalardan" in h.last()[1]
+
+
+def test_level_ranges_follow_subject_start_grade():
+    from bot.catalog import LEVELS, subject
+    def ranges(key):
+        return [lv.grades(subject(key).start) for lv in LEVELS]
+    assert ranges("math") == ["5–11", "5–8", "5–6"]
+    assert ranges("physics") == ["6–11", "6–8", "6"]
+    assert ranges("chemistry") == ["7–11", "7–8", "7"]
+    assert ranges("law") == ["8–11", "8", "8"]

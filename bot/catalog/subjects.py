@@ -8,6 +8,7 @@ class Subject:
     uz: str
     ru: str
     langs: tuple[str, ...]  # imtihon tillari; bitta til bo'lsa, til so'ralmaydi
+    start: int = 5          # test qaysi sinf materialidan boshlanadi (daraja oraligʻi shundan hisoblanadi)
 
     def name(self, lang: str) -> str:
         return self.uz if lang == "uz" else self.ru
@@ -17,10 +18,10 @@ SUBJECTS: tuple[Subject, ...] = (
     Subject("math", "Matematika", "Математика", ("uz", "ru")),
     Subject("native", "Ona tili", "Родной язык", ("uz",)),
     Subject("russian", "Rus tili", "Русский язык", ("ru",)),
-    Subject("law", "Huquq", "Право", ("uz", "ru")),
-    Subject("physics", "Fizika", "Физика", ("uz",)),
+    Subject("law", "Huquq", "Право", ("uz", "ru"), start=8),
+    Subject("physics", "Fizika", "Физика", ("uz",), start=6),
     Subject("biology", "Biologiya", "Биология", ("uz", "ru")),
-    Subject("chemistry", "Kimyo", "Химия", ("uz", "ru")),
+    Subject("chemistry", "Kimyo", "Химия", ("uz", "ru"), start=7),
     Subject("history", "Tarix", "История", ("uz", "ru")),
 )
 

@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from openpyxl.utils import get_column_letter
 
-from ...catalog import BRANCHES, district, region, subject
+from ...catalog import BRANCHES, district, level, region, subject
 from ...utils.format import format_phone
 from .styles import CENTER, LANG_NAME, header_cell, new_book, paint_row, sheet_name, title, to_bytes
 
@@ -15,7 +15,7 @@ COLUMNS = [
     ("Filial", 30, False),
     ("Fan", 14, False),
     ("Imtihon tili", 12, True),
-    ("Daraja", 10, True),
+    ("Daraja", 12, True),
     ("Hudud", 26, False),
     ("Tuman", 22, False),
     ("Roʻyxatdan oʻtgan sana", 20, True),
@@ -24,7 +24,7 @@ COLUMNS = [
 
 
 def _values(r, n: int) -> list:
-    s, g, d = subject(r["subject"]), region(r["region"]), district(r["district"])
+    s, g, d, lv = subject(r["subject"]), region(r["region"]), district(r["district"]), level(r["level"])
     return [
         n,
         r["full_name"],
@@ -32,7 +32,7 @@ def _values(r, n: int) -> list:
         r["branch"],
         s.uz if s else r["subject"],
         LANG_NAME.get(r["exam_lang"], r["exam_lang"]),
-        r["level"] or "",
+        f"{lv.key} ({lv.grades(s.start)})" if lv and s else (r["level"] or ""),
         g.uz if g else r["region"],
         d.uz if d else "",
         r["updated_at"],

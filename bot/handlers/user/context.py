@@ -51,7 +51,7 @@ def application_view(lang: str, d: dict) -> dict:
         "address": b.address if b else None,
         "subject": subject(d["subject"]).name(lang),
         "exam_lang": EXAM_LANGS[d["exam_lang"]][lang],
-        "level": lv.short(lang) if (lv := level(d.get("level"))) else None,
+        "level": lv.short(lang, subject(d["subject"]).start) if (lv := level(d.get("level"))) else None,
     }
 
 

@@ -257,6 +257,10 @@ async def show_confirm(call: CallbackQuery, state: FSMContext, lang: str) -> Non
     await safe_edit(call, M.confirm(lang, application_view(lang, data)), kb.confirm(lang))
 
 
+async def ask_level(call: CallbackQuery, lang: str, s) -> None:
+    await safe_edit(call, M.choose_level(lang, LEVELS, s.name(lang), s.start), kb.levels(lang, s.start))
+
+
 @router.callback_query(F.data == "nav:subjects")
 async def back_to_subjects(call: CallbackQuery, lang: str) -> None:
     await safe_edit(call, M.CHOOSE_SUBJECT[lang], kb.subjects(lang))
@@ -270,7 +274,7 @@ async def choose_subject(call: CallbackQuery, state: FSMContext, lang: str) -> N
     # Bitta tilli fanlarda (Ona tili, Rus tili, Fizika) til soʻralmaydi
     if len(s.langs) == 1:
         await state.update_data(exam_lang=s.langs[0])
-        await safe_edit(call, M.choose_level(lang, LEVELS), kb.levels(lang))
+        await ask_level(call, lang, s)
         return
     await safe_edit(call, M.choose_exam_lang(lang, s.name(lang)), kb.exam_langs(lang, s.langs))
 
@@ -283,7 +287,7 @@ async def choose_exam_lang(call: CallbackQuery, state: FSMContext, lang: str) ->
         await call.message.answer(M.EXPIRED[lang])
         return
     await state.update_data(exam_lang=code)
-    await safe_edit(call, M.choose_level(lang, LEVELS), kb.levels(lang))
+    await ask_level(call, lang, s)
 
 
 @router.callback_query(F.data.startswith("lvl:"))
