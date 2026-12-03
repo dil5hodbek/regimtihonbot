@@ -66,6 +66,7 @@ _RAW = (
     ("Registan Denov", "surxondaryo", None, "Denov shahri, Sharof Rashidov koʻchasi, 172-uy"),
     ("Registan Termiz", "surxondaryo", None, "Termiz shahri, Alisher Navoiy koʻchasi, 12A-uy"),
     ("Registan Guliston", "sirdaryo", None, "Guliston shahri, Sayxun koʻchasi"),
+    ("Registan Asaka", "andijon", None, "Asaka shahri"),
 )
 
 BRANCHES: tuple[Branch, ...] = tuple(Branch(i, *row) for i, row in enumerate(_RAW))
