@@ -81,7 +81,7 @@ async def test_branches_excel(h, sample):
     assert ws.cell(1, ws.max_column).value == "Jami"
 
     rows = {r[0].value: [c.value for c in r] for r in ws.iter_rows(min_row=3)}
-    assert len(rows) == 55
+    assert len(rows) == 56
     assert rows["Registan Mega"][1:3] == [1, 1]
     assert rows["Registan Mega"][-1] == 2
     assert rows["Registan Buxoro"][-1] == 1
